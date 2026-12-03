@@ -1,0 +1,28 @@
+// macOS only: print a PDF's text one table row per line (cells joined by tabs), using the built-in PDFKit.
+// Usage: osascript -l JavaScript pdf-rows.jxa /absolute/path/file.pdf
+ObjC.import('Quartz');
+function run(argv) {
+  const doc = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(argv[0]));
+  if (!doc || doc.isNil()) throw new Error('Cannot open PDF ' + argv[0]);
+  const out = [];
+  for (let i = 0; i < doc.pageCount; i++) {
+    const page = doc.pageAtIndex(i);
+    const sel = page.selectionForRect(page.boundsForBox(0));
+    out.push('\f');
+    if (!sel || sel.isNil()) continue;
+    const items = [];
+    for (const l of ObjC.unwrap(sel.selectionsByLine) || []) {
+      const s = ObjC.unwrap(l.string); if (!s || !s.trim()) continue;
+      const b = l.boundsForPage(page);
+      items.push({ x: b.origin.x, y: b.origin.y + b.size.height / 2, s: s.trim() });
+    }
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    const rows = [];
+    for (const it of items) {
+      const r = rows.find((r) => Math.abs(r.y - it.y) < 3);
+      if (r) r.items.push(it); else rows.push({ y: it.y, items: [it] });
+    }
+    for (const r of rows) out.push(r.items.sort((a, b) => a.x - b.x).map((x) => x.s).join('\t'));
+  }
+  return out.join('\n');
+}

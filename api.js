@@ -160,6 +160,24 @@ function createApi(DB_PATH) {
       avg: get(`SELECT ROUND(AVG(attendance_pct),1) attendance, ROUND(AVG(questions),1) questions, ROUND(AVG(debates),1) debates FROM mps m WHERE ${S} AND attendance_pct IS NOT NULL`),
     }; },
 
+    // Centre ↔ States: devolution of Union taxes (budget estimates) and GST collected in each state (₹ crore)
+    '/api/fiscal': () => {
+      const devoYears = all('SELECT fy, ROUND(SUM(amount_cr), 2) total, COUNT(*) n FROM fiscal_devolution GROUP BY fy ORDER BY fy');
+      const gstYears = all('SELECT fy, SUM(gst_total_cr) total, SUM(sgst_pre_cr) sgst_pre, SUM(sgst_post_cr) sgst_post FROM fiscal_gst GROUP BY fy ORDER BY fy');
+      const devoFy = devoYears.at(-1)?.fy ?? null;
+      const gstFy = gstYears.filter((y) => y.total != null).at(-1)?.fy ?? null; // the year with full GST collection figures
+      return {
+        devoFy, gstFy, devoYears, gstYears,
+        states: all(`SELECT s.code, s.name, s.type, s.population_2011, d.share_pct, d.amount_cr, c.share_pct cmp_share_pct, c.amount_cr cmp_amount_cr,
+          g.cgst_cr, g.sgst_cr, g.igst_cr, g.gst_total_cr, g.sgst_pre_cr, g.sgst_post_cr
+          FROM states s LEFT JOIN fiscal_devolution d ON d.state_code = s.code AND d.fy = ?
+          LEFT JOIN fiscal_devolution c ON c.state_code = s.code AND c.fy = ?
+          LEFT JOIN fiscal_gst g ON g.state_code = s.code AND g.fy = ?
+          WHERE d.amount_cr IS NOT NULL OR g.gst_total_cr IS NOT NULL ORDER BY (d.amount_cr IS NULL), d.amount_cr DESC, g.gst_total_cr DESC`, devoFy, gstFy, gstFy),
+        history: all('SELECT fy, state_code, amount_cr FROM fiscal_devolution ORDER BY fy'),
+      };
+    },
+
     '/api/sources': () => ({ sources: all('SELECT * FROM sources'), fetchedAt: meta('fetched_at'), fetched: JSON.parse(meta('fetched_groups') || '{}') }),
   };
 
@@ -200,6 +218,12 @@ function createApi(DB_PATH) {
         rank: state.gsdp_lakh_cr == null ? null : get('SELECT COUNT(*)+1 r FROM states WHERE gsdp_lakh_cr > ?', state.gsdp_lakh_cr).r,
         nationalShare: state.gsdp_lakh_cr == null ? null : get('SELECT ROUND(? * 100.0 / SUM(gsdp_lakh_cr), 2) v FROM states', state.gsdp_lakh_cr).v,
         attendance: get(`SELECT ROUND(AVG(attendance_pct),1) avg FROM mps m WHERE state_code=? AND ${SITTING}`, m[1]).avg,
+        fiscal: {
+          devolution: all(`SELECT d.fy, d.share_pct, d.amount_cr, t.total FROM fiscal_devolution d
+            JOIN (SELECT fy, SUM(amount_cr) total FROM fiscal_devolution GROUP BY fy) t ON t.fy = d.fy WHERE d.state_code=? ORDER BY d.fy`, m[1]),
+          gst: all(`SELECT g.*, t.total india_total FROM fiscal_gst g
+            JOIN (SELECT fy, SUM(gst_total_cr) total FROM fiscal_gst GROUP BY fy) t ON t.fy = g.fy WHERE g.state_code=? ORDER BY g.fy`, m[1]),
+        },
       };
     }
     return undefined;

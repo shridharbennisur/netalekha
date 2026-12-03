@@ -38,7 +38,7 @@ const q = (o = {}) => new URLSearchParams(o);
   fs.writeFileSync(index, html);
 
   // Fixed endpoints
-  for (const name of ['summary', 'states', 'economy', 'trade', 'investments', 'sources']) write(`data/${name}.json`, api.handle(`/api/${name}`, q()));
+  for (const name of ['summary', 'states', 'economy', 'trade', 'investments', 'fiscal', 'sources']) write(`data/${name}.json`, api.handle(`/api/${name}`, q()));
   for (const h of ['LS', 'RS']) {
     write(`data/pay-${h}.json`, api.handle('/api/pay', q({ house: h })));
     write(`data/how-${h}.json`, api.handle('/api/how', q({ house: h })));

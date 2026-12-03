@@ -55,6 +55,12 @@ CREATE TABLE trade_calendar (year INTEGER PRIMARY KEY, exports_bn REAL, imports_
 CREATE TABLE trade_partners (rank INTEGER, country TEXT PRIMARY KEY, exports_bn REAL, imports_bn REAL, total_bn REAL, balance_bn REAL);
 CREATE TABLE net_fdi (year TEXT PRIMARY KEY, net_bn REAL);
 CREATE TABLE budget_ministries (ministry TEXT PRIMARY KEY, crore INTEGER, share_pct REAL);
+-- Centre ↔ States money (₹ crore)
+-- fiscal_devolution: the state's share of Union taxes the Centre hands over (Union Budget, Receipt Budget Annex-4, budget estimates)
+CREATE TABLE fiscal_devolution (fy TEXT, state_code TEXT REFERENCES states(code), share_pct REAL, amount_cr REAL, PRIMARY KEY (fy, state_code));
+-- fiscal_gst: GST collected inside the state (CGST + SGST + IGST) and the SGST the state keeps before / after IGST settlement (GSTN)
+CREATE TABLE fiscal_gst (fy TEXT, state_code TEXT REFERENCES states(code), cgst_cr REAL, sgst_cr REAL, igst_cr REAL, gst_total_cr REAL,
+  sgst_pre_cr REAL, sgst_post_cr REAL, PRIMARY KEY (fy, state_code));
 CREATE TABLE schemes (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, ministry TEXT, category TEXT, launched INTEGER, icon TEXT, description TEXT, url TEXT);
 CREATE TABLE sources (id INTEGER PRIMARY KEY AUTOINCREMENT, publisher TEXT, dataset TEXT, url TEXT);
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);

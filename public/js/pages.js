@@ -410,6 +410,7 @@ const Pages = (() => {
           <div class="chart-box sm"><canvas id="cParty"></canvas></div>
           <div class="legend" style="margin-top:12px;justify-content:center">${d.parties.map((p) => `<span><i style="background:${p.color}"></i>${esc(p.party)} <b>${p.seats}</b></span>`).join('')}</div></div>
       </div>
+      ${stateFiscal(s, d.fiscal)}
       ${d.perCapita.length ? `<div class="card reveal mb"><div class="card-h"><div><h3>Per-capita income over time</h3><p>₹ per person per year, current prices</p></div></div><div class="chart-box sm"><canvas id="cPc"></canvas></div>${src('MoSPI per-capita NSDP', 'https://en.wikipedia.org/wiki/List_of_Indian_states_and_union_territories_by_GDP_per_capita')}</div>` : ''}
       <div class="section-title reveal"><div><h2>Lok Sabha MPs from ${esc(s.name)}</h2><p>Sorted by activity score · click for report card</p></div><a class="btn" href="#/mps?state=${s.code}">Open in MP table</a></div>
       <div class="table-wrap reveal"><table><thead><tr><th>Member</th><th>Party</th><th class="num">Attendance</th><th class="num">Questions</th><th class="num">Declared assets</th><th class="num" title="Pending criminal cases the MP declared in their own affidavit (not convictions)">Declared cases</th><th class="num">Score</th></tr></thead>
@@ -429,11 +430,119 @@ const Pages = (() => {
         options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ₹${c.raw} lakh crore` } } }, scales: { x: noGrid, y: axis((x) => `₹${x}`) } } });
       if (d.perCapita.length) chart('cPc', { type: 'bar', data: { labels: d.perCapita.map((x) => x.year), datasets: [{ data: d.perCapita.map((x) => x.inr), backgroundColor: SERIES[0], borderRadius: 4, barThickness: 18 }] },
         options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ₹${fmt.n(c.raw)}` } } }, scales: { x: noGrid, y: axis((x) => `₹${fmt.n(x / 1000)}K`) } } });
+      wireStateFiscal(d.fiscal);
       chart('cParty', { type: 'doughnut', data: { labels: d.parties.map((p) => p.party), datasets: [{ data: d.parties.map((p) => p.seats), backgroundColor: d.parties.map((p) => p.color), borderColor: JD.css('--surface-solid'), borderWidth: 2 }] },
         options: { maintainAspectRatio: false, cutout: '64%', rotation: -90, circumference: 180, plugins: { legend: { display: false }, tooltip: { mode: 'nearest' } } } });
     };
     return { html, wire };
   }
+
+  // ───────────────────────── Centre ↔ States money ─────────────────────────
+  // ₹ crore → "₹1.53 lakh crore" / "₹63,050 crore"
+  const crore = (c) => (c == null ? '—' : c >= 1e5 ? `₹${fmt.n(c / 1e5, 2)} lakh crore` : `₹${fmt.n(Math.round(c))} crore`);
+  const FISCAL_SRC = { budget: ['Union Budget, Receipt Budget Annex-4', 'https://www.indiabudget.gov.in/doc/rec/annex4.pdf'], gst: ['GSTN monthly GST revenue report (March)', 'https://www.gst.gov.in/newsandupdates'] };
+  const RATIO_NOTE = 'Rough guide only. GST is one part of what people and firms in a state pay to the Centre: income tax and corporate tax are not published state-wise in a form we can collect. Tax devolution is one part of what the Centre sends: Finance Commission grants and money for central schemes are not included. IGST is counted where it is collected, which is not always where goods are used.';
+  const NOT_HERE = `<div class="card reveal mb"><h3>What these figures do not include</h3><ul class="small muted" style="margin:10px 0 0 18px;line-height:1.7">
+    <li><b>Income tax and corporate tax by state.</b> The Income Tax Department publishes these, but its website blocks automated downloads, so we do not show them.</li>
+    <li><b>Grants and scheme money.</b> On top of its share of taxes, a state gets Finance Commission grants and money for central schemes (housing, roads, health and others). They are not published state-wise in one table.</li>
+    <li><b>Union territories without a legislature</b> do not take part in tax devolution; the Centre funds them directly. Delhi, Puducherry and Jammu & Kashmir also get central grants rather than a share of taxes.</li>
+    <li>Tax devolution figures are <b>budget estimates</b> (what the Centre planned to hand over). The actual amount can differ.</li></ul></div>`;
+
+  async function fiscal() {
+    const d = await api('/api/fiscal');
+    if (!d.devoFy) return { html: `<div class="page-head"><h1>🤝 Centre & States</h1></div><div class="card"><p class="muted">No Centre ↔ States data has been loaded yet. Run <code>npm run fetch -- --only=fiscal</code> and rebuild.</p></div>` };
+    const dy = last(d.devoYears); const dp = prev(d.devoYears);
+    const gy = d.gstYears.find((y) => y.fy === d.gstFy) || last(d.gstYears);
+    const states = d.states.filter((s) => s.amount_cr != null);
+    const rows = d.states.map((s) => ({
+      ...s,
+      perHead: s.amount_cr != null && s.population_2011 ? (s.amount_cr * 1e7) / s.population_2011 : null,
+      gstShare: s.gst_total_cr != null && gy.total ? (s.gst_total_cr / gy.total) * 100 : null,
+      per100: s.cmp_amount_cr != null && s.gst_total_cr ? (s.cmp_amount_cr / s.gst_total_cr) * 100 : null,
+      gain: s.sgst_post_cr != null && s.sgst_pre_cr != null ? s.sgst_post_cr - s.sgst_pre_cr : null,
+    }));
+    const byShare = rows.filter((s) => s.gstShare != null && s.cmp_share_pct != null).sort((a, b) => b.gstShare - a.gstShare);
+    const byHead = rows.filter((s) => s.perHead != null).sort((a, b) => b.perHead - a.perHead);
+    const top = states[0];
+    const html = `
+      <div class="page-head reveal"><div class="crumbs"><a href="#/">Dashboard</a> / Centre & States</div>
+        <h1>🤝 Centre & States: who pays, who gets</h1>
+        <p>Money flows both ways. People and businesses in every state pay taxes, and part of that goes to the Centre. The Centre then hands a fixed share of its tax income back to the states, divided by a formula set by the Finance Commission. Poorer and more populous states get a bigger share, so some states get back more than is collected in them, and others less.</p></div>
+      <div class="grid kpis">
+        ${kpi('🏛️', `Taxes handed to states ${dy.fy}`, `${count(dy.total / 1e5, 2, '₹')}<small>L Cr</small>`, dp ? `${trend(delta(dy.total, dp.total))} on ${dp.fy} · budget estimate` : 'Budget estimate', 'rgba(255,153,51,.15)')}
+        ${kpi('🧾', `GST collected in states ${gy.fy}`, gy.total ? `${count(gy.total / 1e5, 2, '₹')}<small>L Cr</small>` : '—', 'CGST + SGST + IGST, all states & UTs (excludes imports and cess)', 'rgba(79,140,255,.15)')}
+        ${kpi('🔁', `SGST kept by states ${gy.fy}`, `${count(gy.sgst_post / 1e5, 2, '₹')}<small>L Cr</small>`, `States collected ${crore(gy.sgst_pre)} themselves; the rest is their share of IGST`, 'rgba(61,214,140,.14)')}
+        ${kpi('🥇', `Largest share ${dy.fy}`, `${count(top.share_pct, 2, '', '%')}`, `${esc(top.name)} · ${crore(top.amount_cr)}`, 'rgba(106,76,226,.16)')}
+      </div>
+      <div class="card reveal mb"><div class="card-h"><div><h3>Share of GST collected vs share of taxes received, ${esc(d.gstFy)}</h3>
+        <p>Each state's % of India's GST collection next to its % of the taxes the Centre hands to states (same year). A taller blue bar than orange means the state gets back a smaller share than it contributes in GST.</p></div></div>
+        <div class="legend" style="margin-bottom:10px"><span><i style="background:${SERIES[0]}"></i>% of India's GST collected in the state</span><span><i style="background:${SERIES[1]}"></i>% of tax devolution received</span></div>
+        <div class="chart-box" style="height:${Math.max(360, byShare.length * 26)}px"><canvas id="cShare"></canvas></div>
+        ${src(`${FISCAL_SRC.gst[0]}; ${FISCAL_SRC.budget[0]}`, FISCAL_SRC.budget[1])}</div>
+      <div class="grid g-2 mb">
+        <div class="card reveal"><div class="card-h"><div><h3>Taxes received per person, ${esc(d.devoFy)}</h3><p>₹ per person (Census 2011 population, the latest count)</p></div></div>
+          <div class="chart-box" style="height:${Math.max(360, byHead.length * 22)}px"><canvas id="cHead"></canvas></div>${src(FISCAL_SRC.budget[0], FISCAL_SRC.budget[1])}</div>
+        <div class="card reveal"><div class="card-h"><div><h3>Taxes handed to states over the years</h3><p>₹ lakh crore, budget estimates</p></div></div>
+          <div class="chart-box sm"><canvas id="cYears"></canvas></div>
+          <p class="small muted" style="margin-top:12px">The Centre hands over a fixed share of its <i>divisible pool</i>: most central taxes, but not cesses and surcharges. Each state's share is set by the Finance Commission for five years at a time; shares changed in ${esc(dy.fy)}, the first year of the Sixteenth Finance Commission's period.</p>
+          ${src(FISCAL_SRC.budget[0], FISCAL_SRC.budget[1])}</div>
+      </div>
+      ${NOT_HERE}
+      <div class="section-title reveal"><div><h2>State-by-state</h2><p>₹ crore · click a row for the state page · "—" = not part of tax devolution, or not published</p></div></div>
+      <div class="table-wrap reveal"><table><thead><tr><th>State / UT</th>
+        <th class="num">Taxes received ${esc(d.devoFy)}</th><th class="num">Share</th><th class="num">Per person</th>
+        <th class="num">GST collected ${esc(d.gstFy)}</th><th class="num">Share of India</th>
+        <th class="num" title="SGST the state kept after the IGST settlement, minus the SGST it collected itself">SGST gain from IGST settlement</th>
+        <th class="num" title="${esc(RATIO_NOTE)}">Taxes received per ₹100 of GST collected (${esc(d.gstFy)}) ⓘ</th></tr></thead><tbody>
+        ${rows.map((s, i) => `<tr onclick="location.hash='#/state/${s.code}'" style="animation-delay:${i * 12}ms"><td><b>${esc(s.name)}</b>${s.type === 'UT' ? ' <span class="muted small">UT</span>' : ''}</td>
+          <td class="num">${v(s.amount_cr, (x) => `₹${fmt.n(Math.round(x))}`, 'Not part of tax devolution')}</td><td class="num">${v(s.share_pct, (x) => `${fmt.n(x, 2)}%`, 'Not part of tax devolution')}</td>
+          <td class="num">${v(s.perHead, (x) => `₹${fmt.n(Math.round(x))}`)}</td>
+          <td class="num">${v(s.gst_total_cr, (x) => `₹${fmt.n(x)}`)}</td><td class="num">${v(s.gstShare, (x) => `${fmt.n(x, 2)}%`)}</td>
+          <td class="num">${v(s.gain, (x) => `<span class="${x >= 0 ? 'up' : 'down'}">${x >= 0 ? '+' : '−'}₹${fmt.n(Math.abs(x))}</span>`)}</td>
+          <td class="num">${v(s.per100, (x) => `₹${fmt.n(Math.round(x))}`, 'Not part of tax devolution')}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="small muted" style="margin-top:10px">${esc(RATIO_NOTE)}</p>
+      ${src(`${FISCAL_SRC.budget[0]} (${d.devoYears.map((y) => y.fy).join(', ')}); ${FISCAL_SRC.gst[0]} ${d.gstFy}`, FISCAL_SRC.gst[1])}`;
+    const wire = () => {
+      chart('cShare', { type: 'bar', data: { labels: byShare.map((s) => s.name), datasets: [
+        { label: '% of India\'s GST collected', data: byShare.map((s) => +s.gstShare.toFixed(2)), backgroundColor: SERIES[0], borderRadius: 4, barThickness: 9 },
+        { label: '% of tax devolution received', data: byShare.map((s) => s.cmp_share_pct), backgroundColor: SERIES[1], borderRadius: 4, barThickness: 9 }] },
+      options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: {
+        label: (c) => ` ${c.dataset.label}: ${fmt.n(c.raw, 2)}%`,
+        afterBody: (it) => { const s = byShare[it[0].dataIndex]; return [`GST collected: ${crore(s.gst_total_cr)}`, `Taxes received: ${crore(s.cmp_amount_cr)}`]; } } } },
+      scales: { x: axis((x) => `${x}%`), y: noGrid } } });
+      chart('cHead', { type: 'bar', data: { labels: byHead.map((s) => s.name), datasets: [{ data: byHead.map((s) => Math.round(s.perHead)), backgroundColor: SERIES[2], borderRadius: 4, barThickness: 10 }] },
+        options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ₹${fmt.n(c.raw)} per person · ${crore(byHead[c.dataIndex].amount_cr)} in all` } } }, scales: { x: axis((x) => `₹${fmt.n(x / 1000)}K`), y: noGrid } } });
+      chart('cYears', { type: 'bar', data: { labels: d.devoYears.map((y) => y.fy), datasets: [{ data: d.devoYears.map((y) => +(y.total / 1e5).toFixed(2)), backgroundColor: SERIES[1], borderRadius: 4, barThickness: 34 }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ₹${c.raw} lakh crore` } } }, scales: { x: noGrid, y: axis((x) => `₹${x}`) } } });
+    };
+    return { html, wire };
+  }
+
+  // State page card: what the Centre hands this state and what GST is collected here
+  function stateFiscal(s, f) {
+    if (!f || (!f.devolution.length && !f.gst.length)) return '';
+    const dv = last(f.devolution); const g = f.gst.filter((x) => x.gst_total_cr != null).at(-1);
+    const sg = last(f.gst);
+    const same = g && f.devolution.find((x) => x.fy === g.fy);
+    return `<div class="card reveal mb"><div class="card-h"><div><h3>🤝 Money between the Centre and ${esc(s.name)}</h3><p>₹ crore · <a href="#/fiscal">compare all states →</a></p></div></div>
+      <div class="grid g-3" style="gap:14px">
+        <div><div class="k-label">Taxes the Centre hands over ${dv ? esc(dv.fy) : ''}</div><div class="k-value" style="font-size:24px">${dv ? crore(dv.amount_cr) : '—'}</div>
+          <div class="small muted">${dv ? `${fmt.n(dv.share_pct, 3)}% of all states' share (budget estimate)` : 'Union territories are not part of tax devolution; the Centre funds them through grants.'}</div></div>
+        <div><div class="k-label">GST collected in ${esc(s.name)} ${g ? esc(g.fy) : ''}</div><div class="k-value" style="font-size:24px">${g ? crore(g.gst_total_cr) : '—'}</div>
+          <div class="small muted">${g ? `${fmt.n((g.gst_total_cr / g.india_total) * 100, 2)}% of India · CGST ${crore(g.cgst_cr)}, SGST ${crore(g.sgst_cr)}, IGST ${crore(g.igst_cr)}` : 'Not published'}</div></div>
+        <div><div class="k-label">SGST kept after IGST settlement ${sg ? esc(sg.fy) : ''}</div><div class="k-value" style="font-size:24px">${sg?.sgst_post_cr != null ? crore(sg.sgst_post_cr) : '—'}</div>
+          <div class="small muted">${sg?.sgst_pre_cr != null ? `Collected ${crore(sg.sgst_pre_cr)} itself · ${sg.sgst_post_cr >= sg.sgst_pre_cr ? 'gained' : 'gave up'} ${crore(Math.abs(sg.sgst_post_cr - sg.sgst_pre_cr))} in the settlement` : ''}</div></div>
+      </div>
+      ${same ? `<p class="small" style="margin-top:14px">In ${esc(g.fy)}, ${esc(s.name)} received <b>₹${fmt.n(Math.round((same.amount_cr / g.gst_total_cr) * 100))}</b> in tax devolution for every <b>₹100</b> of GST collected in the state. <span class="muted" title="${esc(RATIO_NOTE)}">(rough guide ⓘ)</span></p>` : ''}
+      ${f.devolution.length > 1 ? '<div class="chart-box sm" style="margin-top:12px"><canvas id="cDevo"></canvas></div>' : ''}
+      ${src(`${FISCAL_SRC.budget[0]}; ${FISCAL_SRC.gst[0]}`, FISCAL_SRC.budget[1])}</div>`;
+  }
+  const wireStateFiscal = (f) => {
+    if (!f || f.devolution.length < 2) return;
+    chart('cDevo', { type: 'bar', data: { labels: f.devolution.map((x) => x.fy), datasets: [{ data: f.devolution.map((x) => Math.round(x.amount_cr)), backgroundColor: SERIES[1], borderRadius: 4, barThickness: 30 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${crore(c.raw)} · ${fmt.n(f.devolution[c.dataIndex].share_pct, 3)}% share` } } }, scales: { x: noGrid, y: axis((x) => `₹${fmt.n(x / 1000)}K Cr`) } } });
+  };
 
   // ───────────────────────── Economy ─────────────────────────
   async function economy() {
@@ -945,5 +1054,5 @@ const Pages = (() => {
     return { html, wire };
   }
 
-  return { home, mps, mp, states, state, economy, trade, investments, about, pay, how, admin };
+  return { home, mps, mp, states, state, fiscal, economy, trade, investments, about, pay, how, admin };
 })();

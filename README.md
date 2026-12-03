@@ -68,9 +68,12 @@ Only MPLADS changes daily. Parliament activity changes during sessions, and the 
 | Net FDI | RBI |
 | Ministry-wise allocations | Union Budget 2025–26 |
 | Flagship schemes | Official scheme portals (each one is linked) |
+| Each state's share of Union taxes (tax devolution) | Union Budget, Receipt Budget Annex-4 (budget estimates, last three budgets) |
+| GST collected in each state; SGST before and after IGST settlement | GSTN monthly GST revenue report for March (the full financial year) |
 
 ## Known gaps (shown honestly in the UI)
 
+- **Centre ↔ States money is partial.** It shows GST collected in each state and the tax share the Centre hands back. Income tax and corporate tax by state are not included (the Income Tax Department's site blocks automated downloads), and neither are Finance Commission grants or central scheme money.
 - **Affidavits: 477 of 539 sitting MPs.** MyNeta hides some rows behind a script, and this project deliberately does not get around that. By-election winners have no 2024 general-election affidavit. Both cases link to MyNeta.
 - **Rajya Sabha affidavits are from different years.** Each member filed one at their own election (2020 to 2026), so assets and tax figures are not from the same date as the Lok Sabha's 2024 affidavits. Nominated members file no election affidavit.
 - **Rajya Sabha activity covers all terms.** PRS counts a re-elected member's questions and debates across their terms, so "pay per question" and the value ranking only use first-term Rajya Sabha members. Pay estimates use the start of the current term.

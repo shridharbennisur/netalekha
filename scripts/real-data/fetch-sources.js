@@ -17,7 +17,7 @@ const FORCE = !!flag('force');
 const UA = { 'User-Agent': 'Mozilla/5.0 (NetaLekha open-data builder)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MPLADS_API = 'https://mplads.mospi.gov.in/rest/PreLoginDashboardData';
-['myneta', 'prs', 'mplads', 'rs/myneta', 'rs/prs', 'rs/mplads'].forEach((d) => fs.mkdirSync(path.join(RAW, d), { recursive: true }));
+['myneta', 'prs', 'mplads', 'rs/myneta', 'rs/prs', 'rs/mplads', 'fiscal'].forEach((d) => fs.mkdirSync(path.join(RAW, d), { recursive: true }));
 
 // Cached GET. fresh=true re-downloads; the old copy is kept if the download fails.
 async function get(url, file, { fresh = false, delay = 1000 } = {}) {
@@ -38,6 +38,21 @@ async function get(url, file, { fresh = false, delay = 1000 } = {}) {
   }
   console.error(`  ✖ failed ${url}`);
   return fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : null;
+}
+
+// Cached binary GET (PDFs). Only keeps the file if it really is a PDF.
+async function getPdf(url, file, { fresh = FORCE } = {}) {
+  const out = path.join(RAW, file);
+  if (!fresh && fs.existsSync(out) && fs.statSync(out).size > 2000) return out;
+  try {
+    const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(120000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.subarray(0, 5).toString() !== '%PDF-') throw new Error('not a PDF');
+    fs.writeFileSync(`${out}.tmp`, buf); fs.renameSync(`${out}.tmp`, out);
+    console.log(`  ${file} ✓`);
+  } catch (e) { console.warn(`  ✖ ${url}: ${e.message}`); } finally { await sleep(1000); }
+  return fs.existsSync(out) ? out : null;
 }
 
 // MPLADS dashboard POST (some responses are 100 MB and take 15+ minutes)
@@ -121,6 +136,38 @@ const GROUPS = {
     await GROUPS.totals();
     for (const [file, key] of Object.entries(TILES)) await mpladsPost('getTilesReportData', { combo: '0,0,0,2,7', key }, `mplads/${file}`);
     for (const [file, key] of Object.entries(TILES)) await mpladsPost('getTilesReportData', { combo: '0,0,0,1,0', key }, `rs/mplads/${file}`);
+  },
+
+  // Centre ↔ States money: tax devolution (Union Budget, Receipt Budget Annex-4) and GST collected in each state
+  // (GSTN's March report covers the whole financial year). Both are published once a year.
+  async fiscal() {
+    const { pdfRows } = require('./pdf-rows');
+    const { parseAnnex4 } = require('./parse-fiscal');
+    const cur = await getPdf('https://www.indiabudget.gov.in/doc/rec/annex4.pdf', 'fiscal/annex4_current.pdf', { fresh: FORCE });
+    if (cur) {
+      const y = Number(parseAnnex4(pdfRows(cur)).fy.slice(0, 4)); // current budget is for y-(y+1)
+      for (const k of [1, 2]) { // earlier budgets stay online under /budget<YYYY-YY>/
+        await getPdf(`https://www.indiabudget.gov.in/budget${y - k}-${String(y - k + 1).slice(-2)}/doc/rec/annex4.pdf`,
+          `fiscal/annex4_${y - k}-${String(y - k + 1).slice(-2)}.pdf`, { fresh: false });
+      }
+    }
+    // GST: look for "revenue collections for the month of Mar(ch), YYYY" in GSTN's news feed. The feed lists only the
+    // latest 20 items, so report links found are remembered in gst_reports.json (seeded with the March 2026 report).
+    const listFile = path.join(RAW, 'fiscal', 'gst_reports.json');
+    const known = fs.existsSync(listFile) ? JSON.parse(fs.readFileSync(listFile, 'utf8'))
+      : { 2026: 'https://tutorial.gst.gov.in/downloads/news/monthly_gst_data_for_mar_2026_for_publishing_final.pdf' };
+    try {
+      const r = await fetch('https://www.gst.gov.in/fomessage/newsupdates', { headers: UA, signal: AbortSignal.timeout(60000) });
+      for (const it of (await r.json()).data || []) {
+        const m = String(it.title).match(/revenue collections for the month of Mar(?:ch)?,?\s+(\d{4})/i);
+        if (!m || known[m[1]]) continue;
+        const d = await (await fetch(`https://www.gst.gov.in/fomessage/newsupdates/${it.id}`, { headers: UA, signal: AbortSignal.timeout(60000) })).json();
+        const pdf = String(d.data?.[0]?.content || '').match(/href="(https:[^"]+\.pdf)"/i);
+        if (pdf) { known[m[1]] = pdf[1]; console.log(`  new GST March report: ${m[1]}`); }
+      }
+    } catch (e) { console.warn(`  GSTN news feed: ${e.message}`); }
+    fs.writeFileSync(listFile, JSON.stringify(known, null, 2));
+    for (const [year, url] of Object.entries(known)) await getPdf(url, `fiscal/gst_mar_${year}.pdf`, { fresh: false });
   },
 
   // State GDP, national GDP, trade, FDI, budget — published yearly or quarterly

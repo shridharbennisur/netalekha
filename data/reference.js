@@ -100,6 +100,8 @@ const SOURCES = [
   ['Lok Sabha Members\u2019 Handbook, Chapter IV', 'Travel, housing, electricity, water, phone and medical entitlements', 'https://sansad.in/uploads/Chapter4_a4bdf36c24_e1548c5b3a.pdf'],
   ['MPLADS Guidelines, 1 April 2023 (MoSPI)', 'Rules for the MP constituency fund', 'https://pbeso.punjab.gov.in/esostatic/Static/PDF/MPLADS/Guidelines/MPLADSGuidelines2023.pdf'],
   ['MPLADS-eSAKSHI public dashboard (MoSPI)', '18th Lok Sabha totals: allotted, recommended, sanctioned, completed, spent', 'https://mplads.mospi.gov.in/digigov/dashboard.html'],
+  ['Union Budget — Receipt Budget, Annex-4 (Ministry of Finance)', 'Each state\u2019s share of Union taxes and duties handed over by the Centre (budget estimates)', 'https://www.indiabudget.gov.in/doc/rec/annex4.pdf'],
+  ['GSTN — monthly GST revenue report for March', 'GST collected in each state over the financial year; SGST before and after IGST settlement', 'https://www.gst.gov.in/newsandupdates'],
   ['ADR / MyNeta — candidate affidavit pages', 'Income in tax returns, tax and government dues, disputed liabilities', 'https://myneta.info/LokSabha2024/'],
 ];
 

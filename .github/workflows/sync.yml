@@ -9,14 +9,14 @@ on:
     - cron: '30 23 * * 0'  # 05:00 IST Monday        → members
     - cron: '30 21 * * 6'  # 03:00 IST Sunday        → Parliament activity (PRS)
     - cron: '30 19 * * 5'  # 01:00 IST Saturday      → MPLADS works per MP (long)
-    - cron: '30 22 1 * *'  # 04:00 IST on the 2nd    → economy
+    - cron: '30 22 1 * *'  # 04:00 IST on the 2nd    → economy + Centre/States money
   workflow_dispatch:
     inputs:
       groups:
         description: What to sync
         type: choice
         default: totals
-        options: [totals, members, activity, affidavits, mplads, economy, all, rebuild]
+        options: [totals, members, activity, affidavits, mplads, economy, fiscal, all, rebuild]
       force:
         description: Re-download everything in the group (off = only fill gaps)
         type: boolean
@@ -40,6 +40,10 @@ jobs:
         with:
           node-version: 22
 
+      # Reads the Union Budget and GST report PDFs (pdftotext keeps table rows on one line)
+      - name: Install PDF tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
       - name: Choose groups
         id: pick
         run: |
@@ -48,7 +52,7 @@ jobs:
             '30 23 * * 0') g=members ;;
             '30 21 * * 6') g=activity ;;
             '30 19 * * 5') g=mplads ;;
-            '30 22 1 * *') g=economy ;;
+            '30 22 1 * *') g=economy,fiscal ;;
             *)             g="${{ inputs.groups }}" ;;
           esac
           f="${{ github.event_name == 'schedule' || inputs.force }}"

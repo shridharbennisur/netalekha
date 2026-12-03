@@ -12,7 +12,7 @@
   const ROUTES = [
     [/^\/?$/, 'home', 'home'], [/^\/mps$/, 'mps', 'mps'], [/^\/mp\/(?<id>\d+)$/, 'mp', 'mps'],
     [/^\/states$/, 'states', 'states'], [/^\/state\/(?<code>[A-Z]{2})$/, 'state', 'states'],
-    [/^\/economy$/, 'economy', 'economy'], [/^\/trade$/, 'trade', 'trade'],
+    [/^\/fiscal$/, 'fiscal', 'fiscal'], [/^\/economy$/, 'economy', 'economy'], [/^\/trade$/, 'trade', 'trade'],
     [/^\/investments$/, 'investments', 'investments'], [/^\/about$/, 'about', 'about'], [/^\/pay$/, 'pay', 'pay'], [/^\/how$/, 'how', 'how'], [/^\/admin$/, 'admin', 'admin'],
   ];
 

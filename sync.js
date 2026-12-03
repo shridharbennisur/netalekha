@@ -29,6 +29,8 @@ const SOURCES = [
     feeds: 'Assets, liabilities, criminal cases, tax returns, tax and government dues', changes: 'Only when new members are elected (affidavits are fixed once filed)', suggested: 'After a by-election or Rajya Sabha election', typical: 'A few minutes; new members\' pages take about 7 seconds each' },
   { group: 'economy', label: 'Economy', sources: ['Wikipedia tables citing MoSPI, RBI, IMF, Ministry of Commerce, Union Budget'],
     feeds: 'GDP, state GSDP and per-capita income, trade, trading partners, FDI, ministry budgets', changes: 'A few times a year (GDP quarterly, trade monthly-to-yearly, budget each February)', suggested: 'Monthly', typical: 'Under 1 minute' },
+  { group: 'fiscal', label: 'Centre ↔ States money', sources: ['Union Budget — Receipt Budget Annex-4 (tax devolution to states)', 'GSTN — March GST revenue report (GST collected in each state)'],
+    feeds: 'Centre & States page and the money card on each state page', changes: 'Once a year (Union Budget on 1 February; GST full-year report in early April)', suggested: 'Monthly', typical: 'Under 1 minute' },
 ];
 // Data that is not synced: it changes only by law or notification, so it is edited by hand in data/*.js
 const MANUAL = [

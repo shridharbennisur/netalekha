@@ -342,8 +342,49 @@ function mpladsTiles(file) {
   return t.allocated_cr ? t : null;
 }
 
+// ── Centre ↔ States money (Union Budget Annex-4 + GSTN March reports) ──
+function buildFiscal() {
+  const out = { devolution: [], gst: [] };
+  if (!exists('fiscal')) return out;
+  const { pdfRows } = require('./pdf-rows');
+  const { parseAnnex4, parseGstMarch } = require('./parse-fiscal');
+  const alias = { chattisgarh: 'CG', maharastra: 'MH', dadraandnagarhaveli: 'DN', puducherryandamanandnicobar: null };
+  const code = (name) => { const k = norm(name); return k in alias ? alias[k] : stateCode(name); };
+  const files = fs.readdirSync(path.join(RAW, 'fiscal')).filter((f) => f.endsWith('.pdf')).sort();
+  const devo = new Map(); const gst = new Map();
+  for (const f of files) {
+    let text;
+    try { text = pdfRows(path.join(RAW, 'fiscal', f)); } catch (e) { console.warn(`  fiscal: ${e.message}`); return out; }
+    try {
+      if (f.startsWith('annex4')) {
+        const a = parseAnnex4(text);
+        for (const r of a.rows) {
+          const c = code(r.name); if (!c) { console.warn(`  fiscal: unknown state "${r.name}" in ${f}`); continue; }
+          devo.set(`${a.fy}|${c}`, { fy: a.fy, state_code: c, share_pct: r.share_pct, amount_cr: r.amount_cr });
+        }
+      } else if (f.startsWith('gst_mar')) {
+        const g = parseGstMarch(text);
+        const row = (fy, c) => { const k = `${fy}|${c}`; if (!gst.has(k)) gst.set(k, { fy, state_code: c }); return gst.get(k); };
+        for (const r of g.sgst) {
+          const c = code(r.name); if (!c) continue; // "Other Territory" and similar
+          for (const fy of [g.prev, g.fy]) Object.assign(row(fy, c), { sgst_pre_cr: r[fy].pre, sgst_post_cr: r[fy].post });
+        }
+        for (const r of g.collected) {
+          const c = code(r.name); if (!c) { console.warn(`  fiscal: unknown state "${r.name}" in ${f}`); continue; }
+          Object.assign(row(g.fy, c), { cgst_cr: r.cgst, sgst_cr: r.sgst, igst_cr: r.igst, gst_total_cr: r.total });
+        }
+      }
+    } catch (e) { console.warn(`  fiscal: ${f}: ${e.message}`); }
+  }
+  out.devolution = [...devo.values()];
+  out.gst = [...gst.values()];
+  return out;
+}
+const fiscal = buildFiscal();
+
 const dataset = {
   built_at: new Date().toISOString(),
+  fiscal,
   fetched_at: exists('fetched_at.txt') ? read('fetched_at.txt').trim() : null,
   fetched: exists('fetched.json') ? JSON.parse(read('fetched.json')) : {},
   mplads_totals: { LS: mpladsTiles('mplads/tiles.json'), RS: mpladsTiles('rs/mplads/tiles.json') },

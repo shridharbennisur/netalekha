@@ -41,6 +41,7 @@ It asks for an email and a new password (at least 10 characters, typed twice, hi
 | `members` | Who sits where: party, vacant seats, ministers, Rajya Sabha terms, seat history | sansad.in (both Houses), Wikipedia seat history | Occasionally: by-elections, deaths, resignations, Rajya Sabha elections, cabinet changes | Weekly | < 1 min |
 | `affidavits` | Assets, liabilities, criminal cases, tax returns, tax and government dues | ADR / MyNeta | Only when new members are elected. An affidavit never changes once it is filed. | After a by-election or Rajya Sabha election | Minutes (about 7 s per new member) |
 | `economy` | GDP, state GSDP and per-capita income, trade, partners, FDI, ministry budgets | Wikipedia tables citing MoSPI, RBI, IMF, Commerce, Union Budget | A few times a year | Monthly | < 1 min |
+| `fiscal` | Centre ↔ States: each state's share of Union taxes (tax devolution), GST collected in each state, SGST before/after IGST settlement | Union Budget Receipt Budget Annex-4 (PDF); GSTN March GST report (PDF) | Once a year (Budget 1 Feb; GST full-year report early April) | Monthly | < 1 min (needs `pdftotext` from poppler on Linux; macOS uses its built-in PDF reader) |
 
 **Does the data change every time you sync?** No. Only `totals` and `mplads` change daily. `activity` changes while Parliament is sitting, and the rest changes rarely. Every job reports exactly what changed (see `changes` below), and a sync with nothing new says *"No change: the sources had nothing new"*.
 
@@ -154,4 +155,4 @@ npm run build-data                          # rebuild data/real/dataset.json
 npm run seed                                # rebuild db/netalekha.db
 ```
 
-Groups: `members`, `activity`, `affidavits`, `totals`, `mplads`, `economy`. Without `--only`, `fetch` runs every group. Without `--force`, it only fills gaps. Raw downloads are kept in `data/raw` (or `$RAW_DIR`).
+Groups: `members`, `activity`, `affidavits`, `totals`, `mplads`, `economy`, `fiscal`. Without `--only`, `fetch` runs every group. Without `--force`, it only fills gaps. Raw downloads are kept in `data/raw` (or `$RAW_DIR`).
