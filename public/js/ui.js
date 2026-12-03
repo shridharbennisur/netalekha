@@ -1,4 +1,4 @@
-/* JanDarpan — shared UI helpers */
+/* NetaLekha — shared UI helpers */
 const JD = (() => {
   const cache = new Map();
   // Static hosting (Vercel, Cloudflare Pages…): scripts/export-static.js saved every API answer as a JSON file

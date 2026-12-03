@@ -1,4 +1,4 @@
-/* JanDarpan — page views (real data only). Each page returns { html, wire? } */
+/* NetaLekha — page views (real data only). Each page returns { html, wire? } */
 const Pages = (() => {
   const { api, $, $$, esc, fmt, avatar, gradeBadge, chip, bar, scoreColor, chart, SERIES, grad, axis, noGrid } = JD;
   const ALLIANCE_ORDER = { INDIA: 0, Others: 1, Vacant: 1.5, NDA: 2 };
@@ -46,7 +46,7 @@ const Pages = (() => {
         ${Array.from({ length: 24 }, (_, i) => `<line x1="50" y1="50" x2="${50 + 46 * Math.cos((i * Math.PI) / 12)}" y2="${50 + 46 * Math.sin((i * Math.PI) / 12)}" stroke="currentColor" stroke-width="1.4"/>`).join('')}</svg>
       <div class="eyebrow">🇮🇳 Real data · official sources · updated ${fyDate(d.fetchedAt)}</div>
       <h2>Know your <span class="grad">MP</span>, your state, and where the <span class="grad">nation's money</span> goes.</h2>
-      <p>JanDarpan holds a mirror to Indian democracy: parliamentary performance and sworn affidavits of all ${d.mp.total} sitting Lok Sabha MPs and ${d.rs.total} Rajya Sabha members, state economies, imports &amp; exports and public spending — explained simply, for every citizen.</p>
+      <p>NetaLekha keeps the public record of Indian democracy in one place: parliamentary performance and sworn affidavits of all ${d.mp.total} sitting Lok Sabha MPs and ${d.rs.total} Rajya Sabha members, state economies, imports &amp; exports and public spending — explained simply, for every citizen.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#/mps">🏛️ Find your MP</a>
         <a class="btn" href="#/states">🗺️ Explore states</a>
@@ -79,7 +79,7 @@ const Pages = (() => {
         ${src('Lok Sabha Secretariat (sansad.in) · alliances as at the 2024 election', 'https://sansad.in/ls/members')}
       </div>
       <div class="card reveal">
-        <div class="card-h"><div><h3>🏆 Most active MPs</h3><p>JanDarpan activity score from PRS data</p></div><a class="btn" href="#/mps" style="padding:8px 12px">All</a></div>
+        <div class="card-h"><div><h3>🏆 Most active MPs</h3><p>NetaLekha activity score from PRS data</p></div><a class="btn" href="#/mps" style="padding:8px 12px">All</a></div>
         <div class="leader">${d.topMps.map((m, i) => `<a href="#/mp/${m.id}"><span class="pos ${i < 3 ? 'gold' : ''}">${i + 1}</span>${avatar(m.name, m.color, 'avatar', m.photo && `/photo/${m.id}`)}
           <div><div style="font-weight:700">${esc(m.name)}</div><div class="small muted">${esc(m.party)} · ${esc(m.constituency)}, ${esc(m.state)}</div></div>${gradeBadge(m.grade)}</a>`).join('')}</div>
         ${src('PRS Legislative Research — MP Track', 'https://prsindia.org/mptrack/18th-lok-sabha')}
@@ -164,7 +164,7 @@ const Pages = (() => {
     if (params?.taxdues) { mpState.taxdues = params.taxdues; mpState.page = 1; }
     const [states, parties] = await Promise.all([api('/api/states'), api(`/api/parties?house=${mpState.house}`)]);
     const opt = (val, l, sel) => `<option value="${esc(val)}" ${sel === val ? 'selected' : ''}>${esc(l)}</option>`;
-    const cols = [['name', 'Member'], ['party', 'Party'], ['state_code', 'State'], ['attendance_pct', 'Attendance', 'num'], ['questions', 'Questions', 'num'], ['debates', 'Debates', 'num'], ['assets_cr', 'Declared assets', 'num'], ['criminal_cases', 'Cases', 'num'], ['activity_score', 'Activity score', 'num']];
+    const cols = [['name', 'Member'], ['party', 'Party'], ['state_code', 'State'], ['attendance_pct', 'Attendance', 'num'], ['questions', 'Questions', 'num'], ['debates', 'Debates', 'num'], ['assets_cr', 'Declared assets', 'num'], ['criminal_cases', 'Declared cases', 'num'], ['activity_score', 'Activity score', 'num']];
     const html = `
       <div class="page-head reveal"><div class="crumbs"><a href="#/">Dashboard</a> / MPs</div>
         <h1>🏛️ Members of Parliament</h1><p>${mpState.house === 'RS' ? 'All sitting Rajya Sabha members with their parliamentary record (PRS) and the sworn affidavit from their latest Rajya Sabha election (ADR/MyNeta).' : mpState.house === 'all' ? 'Every sitting MP in both Houses, with their parliamentary record (PRS) and sworn affidavit (ADR/MyNeta).' : 'All sitting Lok Sabha MPs with their real parliamentary record (PRS) and sworn 2024 affidavit (ADR/MyNeta).'} Click any row for the full report card. "—" means the source publishes no figure. Ministers and presiding officers have no attendance record.</p>
@@ -276,7 +276,7 @@ const Pages = (() => {
             <div class="muted" style="margin-top:4px">${where}</div>
             <div class="meta">${chip(`${m.party} · ${m.party_name}`, m.color)}${m.party === 'NOM' ? '' : chip(`${m.alliance}${RS ? '' : ' (2024)'}`, ALLIANCE_COLOR[m.alliance] || '#9e9e9e')}${m.minister ? '<span class="chip">🏛️ Union minister</span>' : ''}
               ${m.age ? `<span class="chip">🎂 ${m.age} yrs</span>` : ''}${m.education ? `<span class="chip">🎓 ${esc(m.education)}</span>` : ''}${m.profession ? `<span class="chip">💼 ${esc(m.profession)}</span>` : ''}${m.terms ? `<span class="chip">🔁 ${m.terms} term${m.terms > 1 ? 's' : ''}</span>` : ''}</div>
-            <div class="links"><a href="${esc(m.sansad_url)}" target="_blank" rel="noopener">${RS ? 'Rajya Sabha members list' : 'Lok Sabha profile'} ↗</a>${m.prs_url ? `<a href="${esc(m.prs_url)}" target="_blank" rel="noopener">PRS MP Track ↗</a>` : ''}${m.myneta_url ? `<a href="${esc(m.myneta_url)}" target="_blank" rel="noopener">Affidavit on MyNeta ↗</a>` : `<a href="${MYNETA(m.house)}" target="_blank" rel="noopener">Search affidavit on MyNeta ↗</a>`}</div>
+            <div class="links"><a href="${esc(m.sansad_url)}" target="_blank" rel="noopener">${RS ? 'Rajya Sabha members list' : 'Lok Sabha profile'} ↗</a>${m.prs_url ? `<a href="${esc(m.prs_url)}" target="_blank" rel="noopener">PRS MP Track ↗</a>` : ''}${m.myneta_url ? `<a href="${esc(m.myneta_url)}" target="_blank" rel="noopener">Affidavit on MyNeta ↗</a>` : `<a href="${MYNETA(m.house)}" target="_blank" rel="noopener">Search affidavit on MyNeta ↗</a>`}${m.photo ? '<span class="muted small">Photo: sansad.in</span>' : ''}</div>
           </div>
           <div style="text-align:center">${hasAct ? `${JD.ring(m.activity_score, scoreColor(m.activity_score), 'activity')}<div style="margin-top:8px">${gradeBadge(m.grade)} <span class="muted small">Rank #${rank} of ${ranked} in the ${HOUSE[m.house]}</span></div>`
     : `<div class="card" style="max-width:220px;padding:16px"><b>No activity score</b><p class="small muted" style="margin-top:6px">${NO_ACTIVITY}.</p></div>`}</div>
@@ -412,14 +412,14 @@ const Pages = (() => {
       </div>
       ${d.perCapita.length ? `<div class="card reveal mb"><div class="card-h"><div><h3>Per-capita income over time</h3><p>₹ per person per year, current prices</p></div></div><div class="chart-box sm"><canvas id="cPc"></canvas></div>${src('MoSPI per-capita NSDP', 'https://en.wikipedia.org/wiki/List_of_Indian_states_and_union_territories_by_GDP_per_capita')}</div>` : ''}
       <div class="section-title reveal"><div><h2>Lok Sabha MPs from ${esc(s.name)}</h2><p>Sorted by activity score · click for report card</p></div><a class="btn" href="#/mps?state=${s.code}">Open in MP table</a></div>
-      <div class="table-wrap reveal"><table><thead><tr><th>Member</th><th>Party</th><th class="num">Attendance</th><th class="num">Questions</th><th class="num">Declared assets</th><th class="num">Cases</th><th class="num">Score</th></tr></thead>
+      <div class="table-wrap reveal"><table><thead><tr><th>Member</th><th>Party</th><th class="num">Attendance</th><th class="num">Questions</th><th class="num">Declared assets</th><th class="num" title="Pending criminal cases the MP declared in their own affidavit (not convictions)">Declared cases</th><th class="num">Score</th></tr></thead>
         <tbody>${d.mps.map((m, i) => `<tr onclick="location.hash='#/mp/${m.id}'" style="animation-delay:${i * 15}ms"><td><div class="who">${avatar(m.name, m.color, 'avatar', m.photo && `/photo/${m.id}`)}<div><div class="n">${esc(m.name)}</div><div class="c">${esc(m.constituency)}</div></div></div></td>
           <td>${chip(m.party, m.color)}</td><td class="num">${m.attendance_pct == null ? NA(NO_ACTIVITY) : bar(m.attendance_pct, scoreColor(m.attendance_pct), fmt.pct(m.attendance_pct, 0))}</td>
           <td class="num">${v(m.questions, fmt.n, NO_ACTIVITY)}</td><td class="num">${v(m.assets_cr, fmt.cr)}</td><td class="num">${v(m.criminal_cases, (x) => (x ? `<span class="down">${x}</span>` : '0'))}</td>
           <td class="num">${m.activity_score == null ? NA(NO_ACTIVITY) : `<span style="display:inline-flex;gap:10px;align-items:center"><b>${m.activity_score}</b>${gradeBadge(m.grade)}</span>`}</td></tr>`).join('')}
           ${d.vacant.map((x) => `<tr><td colspan="7" class="muted">🪑 <b>${esc(x.constituency)}</b> — vacant${x.history?.previous?.length ? ` (last held by ${esc(last(x.history.previous).name)}${last(x.history.previous).note ? `, ${esc(last(x.history.previous).note)}` : ''})` : ''}</td></tr>`).join('')}</tbody></table></div>
       ${d.rsMps.length ? `<div class="section-title reveal" style="margin-top:28px"><div><h2>Rajya Sabha members from ${esc(s.name)}</h2><p>Elected by the state assembly for six years</p></div><a class="btn" href="#/mps?house=RS&state=${s.code}">Open in MP table</a></div>
-      <div class="table-wrap reveal"><table><thead><tr><th>Member</th><th>Party</th><th class="num">Attendance</th><th class="num">Questions</th><th class="num">Declared assets</th><th class="num">Cases</th><th class="num">Score</th></tr></thead>
+      <div class="table-wrap reveal"><table><thead><tr><th>Member</th><th>Party</th><th class="num">Attendance</th><th class="num">Questions</th><th class="num">Declared assets</th><th class="num" title="Pending criminal cases the MP declared in their own affidavit (not convictions)">Declared cases</th><th class="num">Score</th></tr></thead>
         <tbody>${d.rsMps.map((m, i) => `<tr onclick="location.hash='#/mp/${m.id}'" style="animation-delay:${i * 15}ms"><td><div class="who">${avatar(m.name, m.color, 'avatar', m.photo && `/photo/${m.id}`)}<div><div class="n">${esc(m.name)}</div><div class="c">Term to ${fyDate(m.term_end)}</div></div></div></td>
           <td>${chip(m.party, m.color)}</td><td class="num">${m.attendance_pct == null ? NA(NO_ACTIVITY) : bar(m.attendance_pct, scoreColor(m.attendance_pct), fmt.pct(m.attendance_pct, 0))}</td>
           <td class="num">${v(m.questions, fmt.n, NO_ACTIVITY)}</td><td class="num">${v(m.assets_cr, fmt.cr)}</td><td class="num">${v(m.criminal_cases, (x) => (x ? `<span class="down">${x}</span>` : '0'))}</td>
@@ -577,7 +577,7 @@ const Pages = (() => {
     const [{ sources, fetchedAt }, sum] = await Promise.all([api('/api/sources'), api('/api/summary')]);
     const html = `
       <div class="page-head reveal"><div class="crumbs"><a href="#/">Dashboard</a> / Sources</div>
-        <h1>📚 Sources & Method</h1><p>Every figure in JanDarpan comes from an official or cited public source, downloaded on <b>${fyDate(fetchedAt)}</b> and stored in a free, open SQLite database you can download below. Nothing is estimated or generated. Where a source publishes nothing, the page shows "—".</p></div>
+        <h1>📚 Sources & Method</h1><p>Every figure in NetaLekha comes from an official or cited public source, downloaded on <b>${fyDate(fetchedAt)}</b> and stored in a free, open SQLite database you can download below. Nothing is estimated or generated. Where a source publishes nothing, the page shows "—".</p></div>
       <div class="grid g-2 mb">
         <div class="card reveal"><div class="card-h"><div><h3>📊 Coverage</h3><p>How much of each dataset is available</p></div></div>
           <div class="stat-list">
@@ -591,8 +591,16 @@ const Pages = (() => {
           </div>
           <p class="small muted" style="margin-top:16px">Grades: A+ ≥ 75 · A ≥ 60 · B ≥ 45 · C ≥ 30 · D &lt; 30. The score measures visible parliamentary activity, not constituency work or the merit of an MP's politics.</p></div>
       </div>
+      <div class="card reveal mb"><div class="card-h"><div><h3>🤝 Credits, licence & corrections</h3><p>NetaLekha is an independent citizen project</p></div></div>
+        <ul class="credits">
+          <li><b>Not official.</b> NetaLekha is not affiliated with the Parliament of India, the Government of India, PRS Legislative Research or ADR. Each figure belongs to the publisher named next to it.</li>
+          <li><b>Attendance, questions and debates:</b> PRS Legislative Research (MP Track). <b>Affidavits:</b> ADR / MyNeta, from the affidavits filed with the Election Commission of India. <b>Members and photographs:</b> sansad.in. <b>MPLADS:</b> MoSPI (MPLADS-eSAKSHI).</li>
+          <li><b>Economy tables:</b> Wikipedia (citing MoSPI, RBI, IMF and the Union Budget), reused under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Data from data.gov.in is used under the Government Open Data License – India.</li>
+          <li><b>Our own calculations:</b> the activity score, grades and rankings are NetaLekha's, computed only from PRS figures. Declared criminal cases are pending cases the MP listed in their own affidavit, not convictions.</li>
+          <li><b>Code:</b> open source under the MIT licence. <b>Spotted a mistake?</b> <a href="https://github.com/shridharbennisur/netalekha/issues" target="_blank" rel="noopener">Report an error</a> and it will be checked against the source.</li>
+        </ul></div>
       <div class="card reveal mb"><div class="card-h"><div><h3>⬇️ Download the data</h3><p>Everything on this site, free to reuse with credit to the original sources</p></div></div>
-        <div class="dl-row"><a class="btn" href="/download/jandarpan.db" download>SQLite database</a><a class="btn" href="/download/dataset.json" download>Dataset (JSON)</a></div>
+        <div class="dl-row"><a class="btn" href="/download/netalekha.db" download>SQLite database</a><a class="btn" href="/download/dataset.json" download>Dataset (JSON)</a></div>
         <p class="small muted" style="margin-top:12px">Open the database with DB Browser for SQLite, Datasette or <code>sqlite3</code>. The code that builds it is open source.</p></div>
       <div class="section-title reveal"><div><h2>Sources</h2></div></div>
       <div class="grid g-3">${sources.map((s) => `<a class="card hover reveal" href="${esc(s.url)}" target="_blank" rel="noopener"><h4 style="font-size:15px">${esc(s.publisher)}</h4><p class="small muted" style="margin-top:6px">${esc(s.dataset)}</p><p class="small" style="margin-top:10px;color:var(--saffron)">${esc(s.url.replace('https://', ''))} ↗</p></a>`).join('')}</div>`;
@@ -797,7 +805,7 @@ const Pages = (() => {
   async function admin() {
     if (JD.STATIC) return { html: `
       <div class="page-head reveal"><div class="crumbs"><a href="#/">Dashboard</a> / Admin</div><h1>⚙️ Data sync</h1>
-        <p>This copy of JanDarpan is a static site, so it has no server to run syncs. The data is updated by the <b>Sync data</b> workflow on GitHub Actions instead.</p></div>
+        <p>This copy of NetaLekha is a static site, so it has no server to run syncs. The data is updated by the <b>Sync data</b> workflow on GitHub Actions instead.</p></div>
       <div class="card reveal"><div class="card-h"><div><h3>🔄 Run a sync</h3><p>On GitHub: open the repository → <b>Actions</b> → <b>Sync data</b> → <b>Run workflow</b>, then choose what to sync.</p></div></div>
         <p class="small muted">Scheduled syncs run on their own (MPLADS totals daily, members weekly, Parliament activity weekly, MPLADS works weekly, economy monthly). Each one commits the new data, and the site redeploys in a minute or two. GitHub's own login protects it, so no password is needed here.</p></div>` };
     const html = `
@@ -820,7 +828,7 @@ const Pages = (() => {
           <label>Password<input id="lgPass" name="password" type="password" autocomplete="current-password" required /></label>
           <div class="login-err" id="lgErr" role="alert">${esc(msg)}</div>
           <button class="btn primary" type="submit" id="lgBtn">Sign in</button>
-        </form>` : `<p class="muted" style="margin-top:8px">No admin account has been created yet. On the computer running JanDarpan, open a terminal in the project folder and run:</p>
+        </form>` : `<p class="muted" style="margin-top:8px">No admin account has been created yet. On the computer running NetaLekha, open a terminal in the project folder and run:</p>
         <pre class="sync-log" style="margin-top:12px">npm start</pre><p class="small muted" style="margin-top:10px">The first start creates the admin account and saves its sign-in details in ADMIN_CREDENTIALS.txt in the project folder. Then reload this page.</p>`}</div>`;
       // Remember the admin role in this browser so the menu shows the Data Sync link; cleared on sign out
       const setRole = (on) => { if (on) localStorage.setItem('jd-role', 'admin'); else localStorage.removeItem('jd-role'); dispatchEvent(new Event('jd-role')); };

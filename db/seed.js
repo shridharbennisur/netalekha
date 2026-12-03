@@ -1,4 +1,4 @@
-// Builds db/jandarpan.db (SQLite) from data/real/dataset.json — real, sourced data only.
+// Builds db/netalekha.db (SQLite) from data/real/dataset.json — real, sourced data only.
 // Refresh the dataset with: npm run fetch && npm run build-data
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ if (!fs.existsSync(DATA)) { console.error('Missing data/real/dataset.json — ru
 const D = JSON.parse(fs.readFileSync(DATA, 'utf8'));
 
 // Build into a temporary file and swap it in at the end, so a running server never sees a half-built database
-const DB_PATH = path.join(__dirname, 'jandarpan.db');
+const DB_PATH = path.join(__dirname, 'netalekha.db');
 const TMP_PATH = `${DB_PATH}.building`;
 if (fs.existsSync(TMP_PATH)) fs.unlinkSync(TMP_PATH);
 const db = new DatabaseSync(TMP_PATH);
@@ -111,7 +111,7 @@ tx(() => {
 });
 
 const q = (s) => db.prepare(s).get();
-console.log(`✔ JanDarpan database built at ${DB_PATH}`);
+console.log(`✔ NetaLekha database built at ${DB_PATH}`);
 console.log(`  ${q("SELECT COUNT(*) n FROM mps WHERE status='Sitting'").n} sitting MPs · ${q('SELECT COUNT(*) n FROM seats WHERE mp_id IS NULL').n} vacant seats · `
   + `${q('SELECT COUNT(*) n FROM mps WHERE assets_cr IS NOT NULL AND status=\'Sitting\'').n} affidavits · ${q('SELECT COUNT(*) n FROM mps WHERE activity_score IS NOT NULL AND status=\'Sitting\'').n} activity scores`);
 console.log(`  by house: ${JSON.stringify(db.prepare("SELECT house, COUNT(*) n FROM mps WHERE status='Sitting' GROUP BY house").all())}`);

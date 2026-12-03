@@ -1,4 +1,4 @@
-/* JanDarpan — router, theme and global search */
+/* NetaLekha — router, theme and global search */
 (() => {
   const { $, $$, esc, api } = JD;
   const view = $('#view');

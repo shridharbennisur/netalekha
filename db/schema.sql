@@ -1,4 +1,4 @@
--- JanDarpan SQLite schema (real data only; NULL = not published by the source)
+-- NetaLekha SQLite schema (real data only; NULL = not published by the source)
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE parties (abbr TEXT PRIMARY KEY, name TEXT NOT NULL, alliance TEXT NOT NULL, color TEXT NOT NULL);

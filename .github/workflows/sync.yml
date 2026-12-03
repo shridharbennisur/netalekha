@@ -1,4 +1,4 @@
-# Keeps JanDarpan's data up to date. Each run downloads one group of sources, rebuilds the database,
+# Keeps NetaLekha's data up to date. Each run downloads one group of sources, rebuilds the database,
 # checks it, and commits it. Vercel (or Cloudflare Pages) redeploys the site on every commit.
 # Run it by hand: Actions → Sync data → Run workflow. Times below are UTC (IST = UTC + 5:30).
 name: Sync data
@@ -86,12 +86,12 @@ jobs:
 
       - name: Build dataset and database
         run: |
-          cp db/jandarpan.db "$RUNNER_TEMP/before.db" 2>/dev/null || true
+          cp db/netalekha.db "$RUNNER_TEMP/before.db" 2>/dev/null || true
           node --no-warnings scripts/real-data/build-dataset.js data/raw
           node --no-warnings db/seed.js
 
       - name: Check the result
-        run: node --no-warnings scripts/ci-report.js "$RUNNER_TEMP/before.db" db/jandarpan.db "$RUNNER_TEMP/summary.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node --no-warnings scripts/ci-report.js "$RUNNER_TEMP/before.db" db/netalekha.db "$RUNNER_TEMP/summary.txt" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Fetch photos of new members
         run: npm run export
@@ -100,7 +100,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add db/jandarpan.db data/real/dataset.json db/photos
+          git add db/netalekha.db data/real/dataset.json db/photos
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -m "Sync data: ${{ steps.pick.outputs.groups }} — $(cat "$RUNNER_TEMP/summary.txt")"
           git push

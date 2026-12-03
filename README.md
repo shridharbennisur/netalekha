@@ -1,9 +1,9 @@
-# JanDarpan — the People's Mirror 🪞🇮🇳
+# NetaLekha — every leader's record 📒🇮🇳
 
 An open, citizen-friendly dashboard of India's Parliament: the 18th Lok Sabha and the sitting Rajya Sabha. It covers every MP's report card and declared assets, state-wise GDP, imports and exports, and Union Government spending. **It contains only real data from official or cited public sources.** Where a source publishes nothing, the site shows "—" and never fills in an estimate.
 
 - **Zero dependencies.** It needs Node.js ≥ 22.13 and uses the built-in `node:sqlite`, so there is no `npm install`.
-- **Free, open, local database.** Everything lives in one SQLite file at `db/jandarpan.db`. Open it with any SQLite tool.
+- **Free, open, local database.** Everything lives in one SQLite file at `db/netalekha.db`. Open it with any SQLite tool.
 - **Every number links back to its source.** The Sources & Method page lists each dataset and its coverage.
 
 ## Run it
@@ -28,13 +28,13 @@ npm run refresh      # fetch → build-data → seed
 |---|---|
 | `npm run fetch` | Downloads raw pages into `data/raw/`, politely (1 request/sec, cached, retried). Add `-- --only=<group>` for one group and `--force` to re-download. The first full run takes over an hour (MPLADS tables are large). |
 | `npm run build-data` | Parses and cross-matches the sources into `data/real/dataset.json`. Constituency and name spellings are matched fuzzily. |
-| `npm run seed` | Builds `db/jandarpan.db` from the dataset and computes the activity score and grade. |
+| `npm run seed` | Builds `db/netalekha.db` from the dataset and computes the activity score and grade. |
 
 ## Keep the data up to date
 
 **Hosted (static) site:** syncs run on GitHub Actions (**Actions → Sync data → Run workflow**), on a schedule, see [docs/DEPLOY.md](docs/DEPLOY.md).
 
-**Local server:** open **`/#/admin`** (the **Data Sync** page) and sign in. Each source has a **Sync now** button that re-downloads it, rebuilds the database and switches the site over without a restart. The first `npm start` creates the admin account once (email `admin@jandarpan.local`, random password) in `db/admin.db` and writes the sign-in details to `ADMIN_CREDENTIALS.txt`. After signing in, change the password, which also deletes that file:
+**Local server:** open **`/#/admin`** (the **Data Sync** page) and sign in. Each source has a **Sync now** button that re-downloads it, rebuilds the database and switches the site over without a restart. The first `npm start` creates the admin account once (email `admin@netalekha.local`, random password) in `db/admin.db` and writes the sign-in details to `ADMIN_CREDENTIALS.txt`. After signing in, change the password, which also deletes that file:
 
 ```bash
 npm run admin:password
@@ -83,7 +83,7 @@ Only MPLADS changes daily. Parliament activity changes during sessions, and the 
 
 ## Privacy
 
-`sansad.in` also publishes MPs' phone numbers, emails and home addresses. JanDarpan deliberately does not store or show them. Profile pages link to the official Lok Sabha profile instead.
+`sansad.in` also publishes MPs' phone numbers, emails and home addresses. NetaLekha deliberately does not store or show them. Profile pages link to the official Lok Sabha profile instead.
 
 ## Structure
 

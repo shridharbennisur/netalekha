@@ -1,5 +1,5 @@
 // Static reference data that is not a statistic: geography, party colours / 2024 pre-poll
-// alliances, and descriptive scheme info. ALL numbers shown in JanDarpan come from
+// alliances, and descriptive scheme info. ALL numbers shown in NetaLekha come from
 // data/real/dataset.json, built from official / cited sources by scripts/real-data/.
 
 // [code, name, type, region, capital, tile col, tile row]

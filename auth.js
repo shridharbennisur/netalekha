@@ -1,5 +1,5 @@
-// JanDarpan — admin login. One admin account (email + password) in its own SQLite database, db/admin.db.
-// It is separate from db/jandarpan.db because every data sync rebuilds that file from scratch.
+// NetaLekha — admin login. One admin account (email + password) in its own SQLite database, db/admin.db.
+// It is separate from db/netalekha.db because every data sync rebuilds that file from scratch.
 //
 // First start: if there is no admin yet, one is created ONCE with a random password, and the sign-in details
 // are written to ADMIN_CREDENTIALS.txt in the project folder (readable by your user only). Sign in, then change
@@ -20,7 +20,7 @@ const COOKIE = 'jd_admin';
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60 * 1000;
-const DEFAULT_EMAIL = 'admin@jandarpan.local';
+const DEFAULT_EMAIL = 'admin@netalekha.local';
 const CRED_FILE = 'ADMIN_CREDENTIALS.txt';
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
@@ -63,7 +63,7 @@ function ensureAdmin(root) {
   setAdmin(root, DEFAULT_EMAIL, password);
   const file = path.join(root, CRED_FILE);
   fs.writeFileSync(file, [
-    'JanDarpan admin sign-in (created once, on first start)',
+    'NetaLekha admin sign-in (created once, on first start)',
     '',
     `Page:     http://localhost:${process.env.PORT || 4321}/#/admin`,
     `Email:    ${DEFAULT_EMAIL}`,

@@ -1,14 +1,14 @@
-# Keeping JanDarpan's data up to date
+# Keeping NetaLekha's data up to date
 
-JanDarpan serves everything from one local SQLite file (`db/jandarpan.db`). The sync API re-downloads one group of sources, rebuilds that file and switches the running server over to it. The site stays up throughout, and you don't need to restart anything.
+NetaLekha serves everything from one local SQLite file (`db/netalekha.db`). The sync API re-downloads one group of sources, rebuilds that file and switches the running server over to it. The site stays up throughout, and you don't need to restart anything.
 
 On the hosted static site, syncs run on GitHub Actions instead (see [DEPLOY.md](DEPLOY.md)). On the local server, the easiest way is the **Data Sync admin page** at `/#/admin`. Sign in to get a Sync button for each source, live progress and a log, a Cancel button, and a history of past syncs showing what changed.
 
 ## Admin login
 
-The admin signs in with an **email and password**. The account lives in its own SQLite database, `db/admin.db` (table `admins`), and not in `db/jandarpan.db`, because every sync rebuilds that file.
+The admin signs in with an **email and password**. The account lives in its own SQLite database, `db/admin.db` (table `admins`), and not in `db/netalekha.db`, because every sync rebuilds that file.
 
-**Created once.** On the first `npm start`, if there is no admin yet, the server creates one with email `admin@jandarpan.local` and a random 16-character password. It writes those details to `ADMIN_CREDENTIALS.txt` in the project folder, readable only by your user. Later starts leave the account alone. Only a salted scrypt hash of the password is stored.
+**Created once.** On the first `npm start`, if there is no admin yet, the server creates one with email `admin@netalekha.local` and a random 16-character password. It writes those details to `ADMIN_CREDENTIALS.txt` in the project folder, readable only by your user. Later starts leave the account alone. Only a salted scrypt hash of the password is stored.
 
 Change the email or password, in a terminal in the project folder:
 
@@ -79,7 +79,7 @@ All sync endpoints sit under `/api/sync`. The public read APIs (`/api/mps`, `/ap
 **Safety:**
 - A download that fails keeps the previous copy of that file.
 - An MPLADS response that is cut off is rejected.
-- The database is built in a temporary file (`db/jandarpan.db.building`) and only swapped in once it is complete.
+- The database is built in a temporary file (`db/netalekha.db.building`) and only swapped in once it is complete.
 - If any step fails, the site keeps serving the old data.
 
 ### Access
@@ -151,7 +151,7 @@ The same steps work from a terminal:
 ```bash
 npm run fetch -- --only=activity --force   # download one group
 npm run build-data                          # rebuild data/real/dataset.json
-npm run seed                                # rebuild db/jandarpan.db
+npm run seed                                # rebuild db/netalekha.db
 ```
 
 Groups: `members`, `activity`, `affidavits`, `totals`, `mplads`, `economy`. Without `--only`, `fetch` runs every group. Without `--force`, it only fills gaps. Raw downloads are kept in `data/raw` (or `$RAW_DIR`).

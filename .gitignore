@@ -1,7 +1,7 @@
 data/raw/
 node_modules/
 db/sync-jobs.json
-db/jandarpan.db.building
+db/netalekha.db.building
 db/admin.db
 ADMIN_CREDENTIALS.txt
 dist/

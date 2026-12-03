@@ -1,4 +1,4 @@
-# Hosting JanDarpan for free (Vercel + GitHub Actions)
+# Hosting NetaLekha for free (Vercel + GitHub Actions)
 
 The public site is **static**: every page reads JSON files built from the database, so there is no server to run, scale or keep awake. A CDN serves it, which handles thousands of visitors at once at no cost. The data is kept fresh by a scheduled **GitHub Actions** workflow that commits the new database, and every commit redeploys the site.
 
@@ -13,7 +13,7 @@ GitHub Actions (on a schedule, or Run workflow)          Vercel (on every push)
 
 - A **GitHub** account (free). Make the repository **public** if you want the code and data open source. Public repositories also get free Actions minutes.
 - A **Vercel** account (free Hobby plan), signed in with GitHub. Cloudflare Pages works the same way; see below.
-- Nothing to install on the host: JanDarpan has **no npm dependencies**. It needs Node 22.13 or later, which Vercel and GitHub Actions provide.
+- Nothing to install on the host: NetaLekha has **no npm dependencies**. It needs Node 22.13 or later, which Vercel and GitHub Actions provide.
 
 ## 1. Put the project on GitHub
 
@@ -22,17 +22,17 @@ From the project folder:
 ```bash
 git init -b main
 git add .
-git commit -m "JanDarpan"
+git commit -m "NetaLekha"
 ```
 
 Create an empty repository on github.com, then push to it:
 
 ```bash
-git remote add origin https://github.com/<you>/jandarpan.git
+git remote add origin https://github.com/<you>/netalekha.git
 git push -u origin main
 ```
 
-Check that these are **committed**: `db/jandarpan.db`, `data/real/dataset.json` and `db/photos/`. The site is built from them.
+Check that these are **committed**: `db/netalekha.db`, `data/real/dataset.json` and `db/photos/`. The site is built from them.
 
 Check that these are **not committed** (`.gitignore` already excludes them): `data/raw/` (600 MB of downloads), `dist/`, `db/admin.db`, `ADMIN_CREDENTIALS.txt` and `db/sync-jobs.json`.
 
@@ -65,7 +65,7 @@ To sync something now, use **Run workflow** and pick the group. GitHub's login p
 
 ## Good to know
 
-- **If a source blocks GitHub's servers.** The runners are in the US. If an Indian government site refuses them, that group's run fails and the old data stays. In that case, run the sync on your own computer, either from the admin page or with `npm run refresh`, then run `npm run export` and commit `db/jandarpan.db`, `data/real/dataset.json` and `db/photos`.
+- **If a source blocks GitHub's servers.** The runners are in the US. If an Indian government site refuses them, that group's run fails and the old data stays. In that case, run the sync on your own computer, either from the admin page or with `npm run refresh`, then run `npm run export` and commit `db/netalekha.db`, `data/real/dataset.json` and `db/photos`.
 - **Vercel's free Hobby plan is for non-commercial use.** For a commercial or organisation-run site, use Vercel Pro or Cloudflare Pages.
 - **The local server still works.** `npm start` serves the same site with the live API, the admin login and the Data Sync page. Only the hosted copy is static.
 

@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 const flag = (name) => args.find((a) => a.startsWith(`--${name}`));
 const RAW = path.resolve(args.find((a) => !a.startsWith('--')) || process.env.RAW_DIR || path.join(__dirname, '..', '..', 'data', 'raw'));
 const FORCE = !!flag('force');
-const UA = { 'User-Agent': 'Mozilla/5.0 (JanDarpan open-data builder)' };
+const UA = { 'User-Agent': 'Mozilla/5.0 (NetaLekha open-data builder)' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MPLADS_API = 'https://mplads.mospi.gov.in/rest/PreLoginDashboardData';
 ['myneta', 'prs', 'mplads', 'rs/myneta', 'rs/prs', 'rs/mplads'].forEach((d) => fs.mkdirSync(path.join(RAW, d), { recursive: true }));

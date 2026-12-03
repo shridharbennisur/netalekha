@@ -1,4 +1,4 @@
-// Export JanDarpan as a static site (no server needed) into dist/, for Vercel, Cloudflare Pages, GitHub Pages or any CDN.
+// Export NetaLekha as a static site (no server needed) into dist/, for Vercel, Cloudflare Pages, GitHub Pages or any CDN.
 // Every API answer is saved as a JSON file under dist/data/, MP photos under dist/photo/, and the open data
 // (SQLite database + dataset JSON) under dist/download/. The front end reads these files when window.JD_STATIC is set.
 //
@@ -10,12 +10,12 @@ const { createApi } = require('../api');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist');
-const DB = path.join(ROOT, 'db', 'jandarpan.db');
+const DB = path.join(ROOT, 'db', 'netalekha.db');
 const PHOTOS = path.join(ROOT, 'db', 'photos');
 const MISSING = path.join(PHOTOS, 'missing.json'); // photos sansad.in does not have; not retried every build
 const fetchPhotos = !process.argv.includes('--no-photos');
 
-if (!fs.existsSync(DB)) { console.error('db/jandarpan.db is missing. Run `npm run seed` first.'); process.exit(1); }
+if (!fs.existsSync(DB)) { console.error('db/netalekha.db is missing. Run `npm run seed` first.'); process.exit(1); }
 const api = createApi(DB);
 const t0 = Date.now();
 let files = 0; let bytes = 0;
@@ -58,7 +58,7 @@ const q = (o = {}) => new URLSearchParams(o);
   for (const c of codes) write(`data/states/${c}.json`, api.handle(`/api/states/${c}`));
 
   // Open data downloads
-  write('download/jandarpan.db', fs.readFileSync(DB));
+  write('download/netalekha.db', fs.readFileSync(DB));
   const ds = path.join(ROOT, 'data', 'real', 'dataset.json');
   if (fs.existsSync(ds)) write('download/dataset.json', fs.readFileSync(ds));
 

@@ -1,10 +1,10 @@
-// JanDarpan — zero-dependency API + static server (Node 22+, built-in node:sqlite).
+// NetaLekha — zero-dependency API + static server (Node 22+, built-in node:sqlite).
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.env.PORT) || 4321;
-const DB_PATH = path.join(__dirname, 'db', 'jandarpan.db');
+const DB_PATH = path.join(__dirname, 'db', 'netalekha.db');
 if (!fs.existsSync(DB_PATH)) { console.error('Database missing. Run `npm run seed` first.'); process.exit(1); }
 const RAW_DIR = path.resolve(process.env.RAW_DIR || path.join(__dirname, 'data', 'raw'));
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -44,7 +44,7 @@ http.createServer((req, res) => {
     const ph = p.match(/^\/photo\/(\d+)$/);
     if (ph) return void photo(Number(ph[1]), res);
     // Open data downloads (the same files the static build publishes)
-    const dl = { '/download/jandarpan.db': [DB_PATH, 'application/vnd.sqlite3'], '/download/dataset.json': [path.join(__dirname, 'data', 'real', 'dataset.json'), 'application/json'] }[p];
+    const dl = { '/download/netalekha.db': [DB_PATH, 'application/vnd.sqlite3'], '/download/dataset.json': [path.join(__dirname, 'data', 'real', 'dataset.json'), 'application/json'] }[p];
     if (dl && fs.existsSync(dl[0])) {
       res.writeHead(200, { 'Content-Type': dl[1], 'Content-Disposition': `attachment; filename="${path.basename(dl[0])}"`, 'Cache-Control': 'no-cache' });
       return void fs.createReadStream(dl[0]).pipe(res);
@@ -65,4 +65,4 @@ http.createServer((req, res) => {
     console.error(e);
     send(res, 500, { error: e.message });
   }
-}).listen(PORT, () => console.log(`🇮🇳 JanDarpan running → http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`🇮🇳 NetaLekha running → http://localhost:${PORT}`));

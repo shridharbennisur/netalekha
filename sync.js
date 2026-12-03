@@ -1,4 +1,4 @@
-// JanDarpan — data sync API. Re-downloads one group of sources, rebuilds the dataset and the database,
+// NetaLekha — data sync API. Re-downloads one group of sources, rebuilds the dataset and the database,
 // then tells the server to switch to the new database. No restart needed.
 //
 //   GET  /api/sync                    sources, how often each changes, when each was last synced, running job

@@ -1,4 +1,4 @@
-// JanDarpan — every read API, as plain functions over the SQLite database.
+// NetaLekha — every read API, as plain functions over the SQLite database.
 // Used by server.js (live API) and scripts/export-static.js (static JSON for Vercel / Cloudflare Pages).
 const { DatabaseSync } = require('node:sqlite');
 const MPLADS = require('./data/mplads');

@@ -1,7 +1,7 @@
 {
-  "name": "jandarpan",
+  "name": "netalekha",
   "version": "2.0.0",
-  "description": "JanDarpan — the People's Mirror. Open, citizen-friendly dashboard of India's MPs, states, GDP, trade and public spending — built only from official, cited data.",
+  "description": "NetaLekha — every leader's record. Open, citizen-friendly dashboard of India's MPs, states, GDP, trade and public spending — built only from official, cited data.",
   "main": "server.js",
   "scripts": {
     "fetch": "node --no-warnings scripts/real-data/fetch-sources.js",
