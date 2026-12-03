@@ -1,0 +1,10 @@
+data/raw/
+node_modules/
+db/sync-jobs.json
+db/jandarpan.db.building
+db/admin.db
+ADMIN_CREDENTIALS.txt
+dist/
+.DS_Store
+.claude/
+*.log

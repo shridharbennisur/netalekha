@@ -1,0 +1,106 @@
+# Keeps JanDarpan's data up to date. Each run downloads one group of sources, rebuilds the database,
+# checks it, and commits it. Vercel (or Cloudflare Pages) redeploys the site on every commit.
+# Run it by hand: Actions → Sync data → Run workflow. Times below are UTC (IST = UTC + 5:30).
+name: Sync data
+
+on:
+  schedule:
+    - cron: '30 0 * * *'   # 06:00 IST every day     → MPLADS headline totals
+    - cron: '30 23 * * 0'  # 05:00 IST Monday        → members
+    - cron: '30 21 * * 6'  # 03:00 IST Sunday        → Parliament activity (PRS)
+    - cron: '30 19 * * 5'  # 01:00 IST Saturday      → MPLADS works per MP (long)
+    - cron: '30 22 1 * *'  # 04:00 IST on the 2nd    → economy
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: What to sync
+        type: choice
+        default: totals
+        options: [totals, members, activity, affidavits, mplads, economy, all, rebuild]
+      force:
+        description: Re-download everything in the group (off = only fill gaps)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-data   # one sync at a time; a second one waits
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Choose groups
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            '30 0 * * *')  g=totals ;;
+            '30 23 * * 0') g=members ;;
+            '30 21 * * 6') g=activity ;;
+            '30 19 * * 5') g=mplads ;;
+            '30 22 1 * *') g=economy ;;
+            *)             g="${{ inputs.groups }}" ;;
+          esac
+          f="${{ github.event_name == 'schedule' || inputs.force }}"
+          echo "groups=$g" >> "$GITHUB_OUTPUT"
+          echo "force=$f" >> "$GITHUB_OUTPUT"
+          echo "Syncing: $g (force: $f)"
+
+      # Raw downloads (~600 MB) are kept between runs in the Actions cache, so each sync only fetches its own group
+      - name: Restore downloaded sources
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+
+      - name: Download
+        if: steps.pick.outputs.groups != 'rebuild'
+        run: |
+          G="${{ steps.pick.outputs.groups }}"
+          FORCE=""; [ "${{ steps.pick.outputs.force }}" = "true" ] && FORCE="--force"
+          if [ "$G" = "all" ]; then
+            node --no-warnings scripts/real-data/fetch-sources.js data/raw $FORCE
+          else
+            node --no-warnings scripts/real-data/fetch-sources.js data/raw --only="$G" $FORCE
+            # Fill anything missing from other groups (a no-op when the cache is warm; slow on the very first run)
+            node --no-warnings scripts/real-data/fetch-sources.js data/raw
+          fi
+
+      - name: Save downloaded sources
+        if: always() && steps.pick.outputs.groups != 'rebuild'
+        uses: actions/cache/save@v4
+        with:
+          path: data/raw
+          key: raw-${{ github.run_id }}
+
+      - name: Build dataset and database
+        run: |
+          cp db/jandarpan.db "$RUNNER_TEMP/before.db" 2>/dev/null || true
+          node --no-warnings scripts/real-data/build-dataset.js data/raw
+          node --no-warnings db/seed.js
+
+      - name: Check the result
+        run: node --no-warnings scripts/ci-report.js "$RUNNER_TEMP/before.db" db/jandarpan.db "$RUNNER_TEMP/summary.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Fetch photos of new members
+        run: npm run export
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add db/jandarpan.db data/real/dataset.json db/photos
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Sync data: ${{ steps.pick.outputs.groups }} — $(cat "$RUNNER_TEMP/summary.txt")"
+          git push

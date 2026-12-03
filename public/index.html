@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JanDarpan — India's open citizen dashboard</title>
+  <meta name="description" content="JanDarpan (People's Mirror): see every Member of Parliament's report card, assets and MPLADS spending, plus state GDP, trade and government investment — in one place." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪞</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script>document.documentElement.dataset.theme = localStorage.getItem('jd-theme') || 'dark';</script>
+</head>
+<body>
+  <div class="aurora"><span></span><span></span><span></span></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <a href="#/" class="brand">
+        <div class="brand-logo"><div>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4f8cff" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2" fill="#4f8cff"/><g id="spokes"></g></svg>
+        </div></div>
+        <div><h1>Jan<b>Darpan</b></h1><small>THE PEOPLE'S MIRROR</small></div>
+      </a>
+      <nav class="nav">
+        <div class="nav-label">Overview</div>
+        <a href="#/" data-nav="home"><span class="ico">📊</span>Dashboard</a>
+        <div class="nav-label">Parliament</div>
+        <a href="#/mps" data-nav="mps"><span class="ico">🏛️</span>MPs & Report Cards</a>
+        <a href="#/how" data-nav="how"><span class="ico">🧭</span>How Your MP Works</a>
+        <a href="#/pay" data-nav="pay"><span class="ico">💸</span>MP Pay, Perks & Tax</a>
+        <a href="#/states" data-nav="states"><span class="ico">🗺️</span>States & UTs</a>
+        <div class="nav-label">Economy</div>
+        <a href="#/economy" data-nav="economy"><span class="ico">📈</span>GDP & Growth</a>
+        <a href="#/trade" data-nav="trade"><span class="ico">🚢</span>Imports & Exports</a>
+        <a href="#/investments" data-nav="investments"><span class="ico">🏗️</span>Investments & Schemes</a>
+        <div class="nav-label">Open data</div>
+        <a href="#/about" data-nav="about"><span class="ico">📚</span>Sources & Method</a>
+        <div class="nav-label nav-admin" hidden>Admin</div>
+        <a href="#/admin" data-nav="admin" class="nav-admin" hidden><span class="ico">⚙️</span>Data Sync</a>
+      </nav>
+      <div class="sidebar-foot">
+        <strong>Open data, open democracy.</strong><br />Every number links back to a public Government of India source.
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div class="search">
+          <span class="s-ico">🔍</span>
+          <input id="globalSearch" placeholder="Search an MP, constituency or state…" autocomplete="off" />
+          <kbd>/</kbd>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+        <div class="top-actions">
+          <div class="live-pill"><i></i>Lok Sabha · Rajya Sabha</div>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
+        </div>
+      </header>
+      <main id="view"></main>
+      <footer class="footer">
+        <div class="tri"></div>
+        JanDarpan · Built for every citizen of India · Data: ECI, Lok Sabha, PRS, ADR/MyNeta, MoSPI, RBI, DGCI&S, DPIIT, data.gov.in
+      </footer>
+    </div>
+  </div>
+  <div class="tip" id="tip"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/pages.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

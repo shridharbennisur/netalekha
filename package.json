@@ -1,0 +1,19 @@
+{
+  "name": "jandarpan",
+  "version": "2.0.0",
+  "description": "JanDarpan — the People's Mirror. Open, citizen-friendly dashboard of India's MPs, states, GDP, trade and public spending — built only from official, cited data.",
+  "main": "server.js",
+  "scripts": {
+    "fetch": "node --no-warnings scripts/real-data/fetch-sources.js",
+    "build-data": "node --no-warnings scripts/real-data/build-dataset.js",
+    "seed": "node --no-warnings db/seed.js",
+    "start": "node --no-warnings server.js",
+    "refresh": "npm run fetch && npm run build-data && npm run seed",
+    "admin:password": "node --no-warnings scripts/admin-password.js",
+    "export": "node --no-warnings scripts/export-static.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "MIT"
+}
